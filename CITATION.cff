@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+title: "AI Trading Lab"
+message: "If you reference this experiment, please cite it."
+type: software
+authors:
+  - given-names: Igor
+    family-names: Ganapolsky
+repository-code: "https://github.com/IgorGanapolsky/ai-trading-lab"
+url: "https://igorganapolsky.github.io/ai-trading-lab/"
+license: MIT
+keywords: [ai trading, options trading, alpaca, risk management, llm agents, paper trading]

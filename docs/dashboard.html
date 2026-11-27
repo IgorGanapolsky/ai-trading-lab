@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"><meta name="author" content="Igor Ganapolsky"><meta property="og:site_name" content="AI Trading Lab"><meta property="og:image" content="https://igorganapolsky.github.io/ai-trading-lab/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://igorganapolsky.github.io/ai-trading-lab/og.png"><link rel="alternate" type="text/plain" title="llms.txt" href="llms.txt">
+<title>AI Trading Lab weekly P&amp;L dashboard (real results, losses included)</title>
+<meta name="description" content="Weekly realized P&amp;L of the AI Trading Lab Alpaca paper account: closed trades, win rate, profit factor and cumulative P&amp;L, updated from the paired-trade ledger.">
+<link rel="canonical" href="https://igorganapolsky.github.io/ai-trading-lab/dashboard.html">
+<meta property="og:type" content="website"><meta property="og:url" content="https://igorganapolsky.github.io/ai-trading-lab/dashboard.html">
+<meta property="og:title" content="AI Trading Lab weekly P&amp;L"><meta property="og:description" content="Real weekly results of an AI-assisted options experiment, losses included.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Dataset","name":"AI Trading Lab weekly P&L","description":"Weekly aggregates of closed option trades from the AI Trading Lab Alpaca paper account: number of closes, wins, losses, realized P&L and cumulative P&L. No order-level data.","url":"https://igorganapolsky.github.io/ai-trading-lab/dashboard.html","creator":{"@type":"Person","name":"Igor Ganapolsky","url":"https://github.com/IgorGanapolsky"},"license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"temporalCoverage":"2026-02-23/2026-10-26","variableMeasured":["closed trades","wins","losses","realized P&L (USD)","cumulative P&L (USD)"],"distribution":{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://igorganapolsky.github.io/ai-trading-lab/data/weekly_pnl.json"}}
+</script></head><body><header><a class="brand" href="./">AI Trading Lab</a><nav><a href="dashboard.html">P&amp;L dashboard</a><a href="faq.html">FAQ</a><a href="https://github.com/IgorGanapolsky/ai-trading-lab">GitHub</a></nav></header><main>
+<h1>Weekly P&amp;L dashboard</h1>
+<p class="answer" id="lead">Alpaca <strong>paper</strong> account (simulated money). Through 2026-10-26: 165 closed trades, realized P&amp;L <strong class="neg">-$7,581</strong>, win rate 15.8%, profit factor 0.18. Live options trading is blocked.</p>
+<div class="grid" id="tiles"></div>
+<h2>Cumulative realized P&amp;L</h2>
+<div id="chart" role="img" aria-label="Cumulative realized P&amp;L by week"></div>
+<h2>Every week</h2>
+<div class="scroll"><table><thead><tr><th>Week of</th><th class="n">Closes</th><th class="n">Wins</th><th class="n">Losses</th><th class="n">Realized P&amp;L</th><th class="n">Cumulative</th></tr></thead><tbody id="rows"></tbody></table></div>
+<h2>How these numbers are made</h2>
+<p>Only paired, broker-reconciled closed trades count. Unmatched orders are excluded. A script in the private repo turns the ledger into the weekly aggregates in <a href="data/weekly_pnl.json">weekly_pnl.json</a>: no order ids, account numbers, strikes or fills leave it. Source: <a href="https://github.com/IgorGanapolsky/ai-trading-lab/blob/main/tools/export_weekly_pnl.py">export_weekly_pnl.py</a>.</p>
+</main><footer>Built by <a href="https://github.com/IgorGanapolsky">Igor Ganapolsky</a>. Educational experiment, not investment advice. Paper results do not predict future results. <a href="https://github.com/IgorGanapolsky/ai-trading-lab/blob/main/LICENSE">MIT license</a>.</footer>
+<script>
+const fmt=v=>(v<0?"-":"")+"$"+Math.abs(v).toLocaleString("en-US",{maximumFractionDigits:0});
+const cls=v=>v<0?"neg":v>0?"pos":"";
+fetch("data/weekly_pnl.json").then(r=>r.json()).then(d=>{
+  const s=d.summary;
+  document.getElementById("lead").innerHTML='Alpaca <strong>'+d.account_type+'</strong> account (simulated money). Through '+d.as_of+': '+s.closed_trades+' closed trades, realized P&amp;L <strong class="'+cls(s.realized_pnl)+'">'+fmt(s.realized_pnl)+'</strong>, win rate '+s.win_rate_pct+'%, profit factor '+s.profit_factor+'. Live options trading is blocked.';
+  const t=[["Closed trades",s.closed_trades,""],["Win rate",s.win_rate_pct+"%",""],["Realized P&L",fmt(s.realized_pnl),cls(s.realized_pnl)],["Profit factor",s.profit_factor,s.profit_factor<1?"neg":"pos"],["Expectancy / trade",fmt(s.expectancy_per_trade),cls(s.expectancy_per_trade)],["Data as of",d.as_of,"small"]];
+  document.getElementById("tiles").innerHTML=t.map(([k,v,c])=>'<div class="tile"><div class="k">'+k+'</div><div class="v '+c+'">'+v+'</div></div>').join("");
+  document.getElementById("rows").innerHTML=d.weeks.slice().reverse().map(w=>'<tr><td>'+w.week_start+'</td><td class="n">'+w.closes+'</td><td class="n">'+w.wins+'</td><td class="n">'+w.losses+'</td><td class="n '+cls(w.realized_pnl)+'">'+fmt(w.realized_pnl)+'</td><td class="n '+cls(w.cumulative_pnl)+'">'+fmt(w.cumulative_pnl)+'</td></tr>').join("");
+  const W=800,H=260,P=48,ws=d.weeks,vals=[0,...ws.map(w=>w.cumulative_pnl)];
+  const lo=Math.min(...vals),hi=Math.max(...vals),x=i=>P+i*(W-P-12)/Math.max(ws.length-1,1),y=v=>12+(hi-v)*(H-40)/((hi-lo)||1);
+  const pts=ws.map((w,i)=>x(i)+","+y(w.cumulative_pnl)).join(" ");
+  const ticks=[hi,(hi+lo)/2,lo].map(v=>'<line x1="'+P+'" x2="'+(W-12)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)"/><text x="4" y="'+(y(v)+4)+'">'+fmt(v)+'</text>').join("");
+  document.getElementById("chart").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%">'+ticks+'<line x1="'+P+'" x2="'+(W-12)+'" y1="'+y(0)+'" y2="'+y(0)+'" stroke="var(--muted)" stroke-dasharray="4 4"/><polyline fill="none" stroke="var(--neg)" stroke-width="2.5" points="'+pts+'"/><text x="'+P+'" y="'+(H-6)+'">'+ws[0].week_start+'</text><text x="'+(W-12)+'" y="'+(H-6)+'" text-anchor="end">'+ws[ws.length-1].week_start+'</text></svg>';
+});
+</script></body></html>

@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"><meta name="author" content="Igor Ganapolsky"><meta property="og:site_name" content="AI Trading Lab"><meta property="og:image" content="https://igorganapolsky.github.io/ai-trading-lab/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://igorganapolsky.github.io/ai-trading-lab/og.png"><link rel="alternate" type="text/plain" title="llms.txt" href="llms.txt">
+<title>AI Trading Lab: honest AI options trading experiment on Alpaca</title>
+<meta name="description" content="An open build log of an AI-assisted SPY options trading system on Alpaca with hard safety gates, a shadow-mode AI risk check and real weekly P&amp;L, losses included.">
+<link rel="canonical" href="https://igorganapolsky.github.io/ai-trading-lab/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://igorganapolsky.github.io/ai-trading-lab/">
+<meta property="og:title" content="AI Trading Lab: honest AI options trading experiment">
+<meta property="og:description" content="AI proposes, deterministic code disposes. Real weekly P&amp;L, losses included.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","@id":"https://igorganapolsky.github.io/ai-trading-lab/#website","url":"https://igorganapolsky.github.io/ai-trading-lab/","name":"AI Trading Lab","publisher":{"@id":"https://igorganapolsky.github.io/ai-trading-lab/#igor"},"inLanguage":"en"},
+{"@type":"Person","@id":"https://igorganapolsky.github.io/ai-trading-lab/#igor","name":"Igor Ganapolsky","url":"https://github.com/IgorGanapolsky","sameAs":["https://github.com/IgorGanapolsky"]},
+{"@type":"SoftwareSourceCode","@id":"https://igorganapolsky.github.io/ai-trading-lab/#code","name":"AI Trading Lab","description":"Fail-closed pre-trade safety gates, a shadow-mode LLM risk check and a public weekly P&L export for an AI-assisted SPY options trading system on Alpaca.","codeRepository":"https://github.com/IgorGanapolsky/ai-trading-lab","programmingLanguage":"Python","license":"https://opensource.org/licenses/MIT","author":{"@id":"https://igorganapolsky.github.io/ai-trading-lab/#igor"},"keywords":"AI trading, options trading, Alpaca, SPY, risk management, LLM agents, paper trading, Perplexity"},
+{"@type":"WebPage","@id":"https://igorganapolsky.github.io/ai-trading-lab/#page","url":"https://igorganapolsky.github.io/ai-trading-lab/","name":"AI Trading Lab","isPartOf":{"@id":"https://igorganapolsky.github.io/ai-trading-lab/#website"},"about":{"@id":"https://igorganapolsky.github.io/ai-trading-lab/#code"},"dateModified":"2026-11-27"}
+]}
+</script></head><body><header><a class="brand" href="./">AI Trading Lab</a><nav><a href="dashboard.html">P&amp;L dashboard</a><a href="faq.html">FAQ</a><a href="https://github.com/IgorGanapolsky/ai-trading-lab">GitHub</a></nav></header><main>
+<h1>AI Trading Lab: an honest AI options trading experiment</h1>
+<p class="answer"><strong>Is this AI trading system profitable?</strong> Not yet. Through 2026-10-26 the Alpaca paper account closed 165 trades with a realized loss of <strong class="neg">-$7,581</strong> (win rate 15.8%, profit factor 0.18). The losing iron-condor strategy was retired, and live options trading stays blocked until a strategy proves an edge over at least 30 trades.</p>
+<p>AI Trading Lab is <a href="https://github.com/IgorGanapolsky">Igor Ganapolsky</a>'s public build log for an AI-assisted SPY options trading system on <a href="https://alpaca.markets/">Alpaca</a>. AI agents research and propose trades. Plain deterministic code decides whether any new risk is allowed. Every result is published.</p>
+<h2>How it works</h2>
+<ol>
+<li><strong>AI proposes, code disposes.</strong> Language models never place orders directly.</li>
+<li><strong>Paper first.</strong> Live options trading is blocked by a kill switch.</li>
+<li><strong>Edge gate.</strong> 30+ paired closed trades, expectancy above $0 and profit factor above 1.05 before real money is considered.</li>
+<li><strong>Defined risk only,</strong> with a per-trade loss budget of 1% of equity.</li>
+<li><strong>Clean books.</strong> If broker positions and the journal disagree, new risk is refused.</li>
+<li><strong>AI risk check in shadow mode.</strong> An LLM with live finance search rates event risk before each entry. It is logged, not enforced, until an offline test proves it helps.</li>
+</ol>
+<h2>Read more</h2>
+<ul>
+<li><a href="dashboard.html">Weekly P&amp;L dashboard</a> with every closed week</li>
+<li><a href="faq.html">Frequently asked questions</a></li>
+<li><a href="https://github.com/IgorGanapolsky/ai-trading-lab/blob/main/guides/SAFETY_GATES.md">Safety gates</a>, <a href="https://github.com/IgorGanapolsky/ai-trading-lab/blob/main/guides/AI_RISK_CHECK.md">AI risk check</a>, <a href="https://github.com/IgorGanapolsky/ai-trading-lab/blob/main/guides/ARCHITECTURE.md">architecture</a></li>
+<li><a href="https://github.com/IgorGanapolsky/ai-trading-lab">Source code on GitHub</a> (MIT)</li>
+</ul>
+</main><footer>Built by <a href="https://github.com/IgorGanapolsky">Igor Ganapolsky</a>. Educational experiment, not investment advice. Paper results do not predict future results. <a href="https://github.com/IgorGanapolsky/ai-trading-lab/blob/main/LICENSE">MIT license</a>.</footer></body></html>

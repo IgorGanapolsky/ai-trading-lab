@@ -1,0 +1,26 @@
+# AI Trading Lab
+
+> Igor Ganapolsky's open build log for an AI-assisted SPY options trading system on Alpaca. AI agents research and propose trades; deterministic code decides whether new risk is allowed. All results are published, including losses.
+
+Key facts (data as of 2026-10-26):
+- Not profitable yet: 165 closed paper trades, realized P&L -$7,581, win rate 15.8%, profit factor 0.18, expectancy -$45.95 per trade.
+- All options results are from an Alpaca paper (simulated money) account. Live options trading is blocked by a kill switch.
+- Edge gate before real money: at least 30 paired closed trades, expectancy > $0, profit factor > 1.05.
+- The iron condor strategy was retired in July 2026. A one-lot SPY put credit spread is under test (4 closes so far).
+- An LLM risk check with Perplexity finance search runs in shadow mode; it is not enforced until an offline test over 30+ trades shows it helps.
+- The production trading engine is private. This repository shares the safety design, evaluation code and weekly results under the MIT license.
+
+## Pages
+- [Home](https://igorganapolsky.github.io/ai-trading-lab/): what the lab is and how it works
+- [Weekly P&L dashboard](https://igorganapolsky.github.io/ai-trading-lab/dashboard.html): every closed week
+- [FAQ](https://igorganapolsky.github.io/ai-trading-lab/faq.html): straight answers
+- [Weekly P&L data (JSON)](https://igorganapolsky.github.io/ai-trading-lab/data/weekly_pnl.json)
+
+## Code and guides
+- [Repository](https://github.com/IgorGanapolsky/ai-trading-lab)
+- [Safety gates](https://github.com/IgorGanapolsky/ai-trading-lab/blob/main/guides/SAFETY_GATES.md)
+- [AI risk check](https://github.com/IgorGanapolsky/ai-trading-lab/blob/main/guides/AI_RISK_CHECK.md)
+- [Architecture](https://github.com/IgorGanapolsky/ai-trading-lab/blob/main/guides/ARCHITECTURE.md)
+
+## Optional
+- [Full text for LLMs](https://igorganapolsky.github.io/ai-trading-lab/llms-full.txt)

@@ -1,0 +1,141 @@
+{
+  "schema": "ai-trading-lab/weekly-pnl/v1",
+  "account_type": "paper",
+  "as_of": "2026-10-26",
+  "currency": "USD",
+  "summary": {
+    "closed_trades": 165,
+    "wins": 26,
+    "losses": 138,
+    "win_rate_pct": 15.76,
+    "realized_pnl": -7581.0,
+    "profit_factor": 0.18,
+    "expectancy_per_trade": -45.95,
+    "by_strategy_family": {
+      "Iron condor (retired)": 161,
+      "Put credit spread": 4
+    }
+  },
+  "weeks": [
+    {
+      "week_start": "2026-02-23",
+      "closes": 23,
+      "wins": 6,
+      "losses": 17,
+      "realized_pnl": -1015.0,
+      "cumulative_pnl": -1015.0
+    },
+    {
+      "week_start": "2026-03-02",
+      "closes": 19,
+      "wins": 5,
+      "losses": 14,
+      "realized_pnl": -1947.0,
+      "cumulative_pnl": -2962.0
+    },
+    {
+      "week_start": "2026-03-09",
+      "closes": 14,
+      "wins": 1,
+      "losses": 13,
+      "realized_pnl": -448.0,
+      "cumulative_pnl": -3410.0
+    },
+    {
+      "week_start": "2026-03-23",
+      "closes": 14,
+      "wins": 2,
+      "losses": 11,
+      "realized_pnl": -2544.0,
+      "cumulative_pnl": -5954.0
+    },
+    {
+      "week_start": "2026-03-30",
+      "closes": 81,
+      "wins": 2,
+      "losses": 79,
+      "realized_pnl": -1160.0,
+      "cumulative_pnl": -7114.0
+    },
+    {
+      "week_start": "2026-04-13",
+      "closes": 2,
+      "wins": 0,
+      "losses": 2,
+      "realized_pnl": -542.0,
+      "cumulative_pnl": -7656.0
+    },
+    {
+      "week_start": "2026-05-04",
+      "closes": 2,
+      "wins": 0,
+      "losses": 2,
+      "realized_pnl": -289.0,
+      "cumulative_pnl": -7945.0
+    },
+    {
+      "week_start": "2026-06-01",
+      "closes": 1,
+      "wins": 1,
+      "losses": 0,
+      "realized_pnl": 100.0,
+      "cumulative_pnl": -7845.0
+    },
+    {
+      "week_start": "2026-07-06",
+      "closes": 1,
+      "wins": 1,
+      "losses": 0,
+      "realized_pnl": 57.0,
+      "cumulative_pnl": -7788.0
+    },
+    {
+      "week_start": "2026-07-13",
+      "closes": 1,
+      "wins": 1,
+      "losses": 0,
+      "realized_pnl": 27.0,
+      "cumulative_pnl": -7761.0
+    },
+    {
+      "week_start": "2026-07-20",
+      "closes": 2,
+      "wins": 2,
+      "losses": 0,
+      "realized_pnl": 65.0,
+      "cumulative_pnl": -7696.0
+    },
+    {
+      "week_start": "2026-07-27",
+      "closes": 2,
+      "wins": 2,
+      "losses": 0,
+      "realized_pnl": 51.0,
+      "cumulative_pnl": -7645.0
+    },
+    {
+      "week_start": "2026-08-03",
+      "closes": 1,
+      "wins": 1,
+      "losses": 0,
+      "realized_pnl": 39.0,
+      "cumulative_pnl": -7606.0
+    },
+    {
+      "week_start": "2026-08-31",
+      "closes": 1,
+      "wins": 1,
+      "losses": 0,
+      "realized_pnl": 19.0,
+      "cumulative_pnl": -7587.0
+    },
+    {
+      "week_start": "2026-10-19",
+      "closes": 1,
+      "wins": 1,
+      "losses": 0,
+      "realized_pnl": 6.0,
+      "cumulative_pnl": -7581.0
+    }
+  ]
+}

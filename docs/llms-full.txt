@@ -1,0 +1,151 @@
+# AI Trading Lab
+
+> Igor Ganapolsky's open build log for an AI-assisted SPY options trading system on Alpaca. AI agents research and propose trades; deterministic code decides whether new risk is allowed. All results are published, including losses.
+
+Key facts (data as of 2026-10-26):
+- Not profitable yet: 165 closed paper trades, realized P&L -$7,581, win rate 15.8%, profit factor 0.18, expectancy -$45.95 per trade.
+- All options results are from an Alpaca paper (simulated money) account. Live options trading is blocked by a kill switch.
+- Edge gate before real money: at least 30 paired closed trades, expectancy > $0, profit factor > 1.05.
+- The iron condor strategy was retired in July 2026. A one-lot SPY put credit spread is under test (4 closes so far).
+- An LLM risk check with Perplexity finance search runs in shadow mode; it is not enforced until an offline test over 30+ trades shows it helps.
+- The production trading engine is private. This repository shares the safety design, evaluation code and weekly results under the MIT license.
+
+## Pages
+- [Home](https://igorganapolsky.github.io/ai-trading-lab/): what the lab is and how it works
+- [Weekly P&L dashboard](https://igorganapolsky.github.io/ai-trading-lab/dashboard.html): every closed week
+- [FAQ](https://igorganapolsky.github.io/ai-trading-lab/faq.html): straight answers
+- [Weekly P&L data (JSON)](https://igorganapolsky.github.io/ai-trading-lab/data/weekly_pnl.json)
+
+## Code and guides
+- [Repository](https://github.com/IgorGanapolsky/ai-trading-lab)
+- [Safety gates](https://github.com/IgorGanapolsky/ai-trading-lab/blob/main/guides/SAFETY_GATES.md)
+- [AI risk check](https://github.com/IgorGanapolsky/ai-trading-lab/blob/main/guides/AI_RISK_CHECK.md)
+- [Architecture](https://github.com/IgorGanapolsky/ai-trading-lab/blob/main/guides/ARCHITECTURE.md)
+
+## Optional
+- [Full text for LLMs](https://igorganapolsky.github.io/ai-trading-lab/llms-full.txt)
+
+
+## FAQ
+
+### What is AI Trading Lab?
+AI Trading Lab is Igor Ganapolsky's open build log and toolkit for an AI-assisted SPY options trading system on Alpaca. AI agents research and propose trades, deterministic code decides whether new risk is allowed, and every result is published.
+
+### Is this AI trading bot profitable?
+No, not yet. Through 2026-10-26 the Alpaca paper account closed 165 trades with a realized loss of $7,581, a 15.8% win rate and a profit factor of 0.18. Most of that came from an iron-condor strategy that has since been retired.
+
+### Does AI Trading Lab trade real money?
+Live options trading is blocked by a kill switch. It opens only after one strategy passes the edge gate. All published options results are from an Alpaca paper (simulated money) account.
+
+### What is the edge gate?
+A strategy needs at least 30 paired, broker-reconciled closed trades, expectancy above $0 per trade and a profit factor above 1.05 before it can be considered for real money. Win rate alone is not enough.
+
+### Can an AI place trades by itself here?
+No. Language models only research and propose. Every order that opens new risk must pass deterministic checks: kill switch, paper/live gate, edge gate, defined risk, a 1%-of-equity loss budget, a clean book and fresh broker data.
+
+### How does the Perplexity AI risk check work?
+Before each planned entry, an LLM with live finance search (Perplexity's finance_search tool) is asked about macro and event risk and must answer RISK_LEVEL: LOW, MEDIUM or HIGH. It runs in shadow mode, logging when it would have blocked, until an offline test over at least 30 trades shows the veto improves expectancy.
+
+### Why run the AI risk check in shadow mode?
+Adding a filter in the middle of a 30-trade experiment changes the experiment. Shadow mode keeps the strategy fixed while still recording the AI verdict before every entry, so its value can be measured honestly.
+
+### Why did the iron condor strategy fail?
+Over 161 paired closes its losses were far larger and more frequent than its wins, giving a profit factor well below 1. Under the lab's kill criteria it was retired for new entries in July 2026 instead of being tuned.
+
+### What strategy is being tested now?
+A one-lot, defined-risk SPY put credit spread on the paper account. It has only 4 closed trades, which is far too few to judge.
+
+### Why is the trading engine not open source?
+The production engine handles real broker credentials and money, so it stays private. The safety design, evaluation code and real results are public here.
+
+### Where does the P&L data come from?
+From the private paired-trade ledger, which pairs each broker entry with its exit. A script exports weekly aggregates only, with no order ids, account numbers, strikes or fills.
+
+### Is this financial advice?
+No. It is an educational public experiment. Options trading can lose money quickly, and paper results do not predict live results.
+
+---
+
+# Safety gates: how the lab keeps AI from losing real money
+
+**Summary:** Every order that opens new risk must pass every gate in [`lab/gates.py`](../lab/gates.py).
+Each refusal carries a reason. Orders that close risk are never blocked.
+
+| Gate | Refuses new risk when | Why |
+|---|---|---|
+| Kill switch | The strategy family is not the active one, or it was killed | Retired strategies cannot sneak back in |
+| Paper/live gate | The order targets live money while `paper_only` or `live_blocked` is set | Real money waits for evidence |
+| Edge gate | Fewer than 30 paired closes, expectancy <= 0, or profit factor <= 1.05 | Win rate alone can hide a losing strategy |
+| Defined risk | The order has undefined risk (for example a naked option) | Losses must be capped before entry |
+| Risk budget | Max loss is above 1% of account equity | One bad trade cannot sink the account |
+| Clean inventory | Broker positions do not match the trade journal | Exits and stops break on a mismatched book |
+| Fresh broker state | The broker snapshot is stale | Decisions on old data are guesses |
+
+## Kill criteria for a strategy
+
+A strategy is retired, not tuned, if after 30 validation trades its expectancy is <= 0 or its profit
+factor is <= 1.0, if it hits 3 maximum-loss stops in a row, or if the account draws down more than
+10% from the cohort start. The iron condor was retired this way in July 2026.
+
+
+---
+
+# AI risk check in shadow mode (Perplexity finance search)
+
+**Summary:** Before each planned entry, an LLM with live finance search is asked whether macro or
+event risk makes a new position unwise right now. It must answer with `RISK_LEVEL: LOW|MEDIUM|HIGH`.
+The verdict is logged but not enforced until an offline test proves it helps.
+
+## Why shadow mode
+
+Adding a new veto in the middle of a 30-trade experiment changes the experiment. Shadow mode keeps the
+strategy fixed while still collecting the AI's verdict before every entry.
+
+## How it works
+
+1. A scheduled job queries the model (Perplexity's Agent API `finance_search` tool in the private
+   build) a few minutes before each entry slot. It has no broker credentials.
+2. The answer is parsed with `parse_risk_level` in [`lab/shadow_veto.py`](../lab/shadow_veto.py). An explicit
+   verdict line replaces keyword guessing, which misread phrases like "no FOMC this week" as risk.
+3. Only the level, time and cost are stored, not the answer text.
+4. `gate(level, enforce=False)` returns "shadow: would have blocked" for HIGH. Enforcement needs an
+   explicit switch.
+5. `evaluate()` joins each closed trade to the latest verdict before its entry and compares expectancy
+   and profit factor with and without the veto.
+
+## When it gets enforced
+
+Only when `evaluate()` returns `FILTER_HELPS`, which needs at least 30 matched closed trades and at
+least 5 that the veto would have skipped. Until then the verdict is `INSUFFICIENT_DATA`, which is the
+status today.
+
+
+---
+
+# Architecture of an AI-assisted options trading lab
+
+**Summary:** AI agents gather research and propose trades. A deterministic gate layer decides whether
+new risk is allowed. A broker sync builds a paired-trade ledger, and that ledger is the only source for
+performance numbers.
+
+## Layers
+
+| Layer | Job | Can it place an order? |
+|---|---|---|
+| Research agents (LLMs) | Read news, macro calendars and live finance search; write a structured note | No |
+| Strategy planner | Turns market data into one candidate trade with exits defined up front | No, it only proposes |
+| Gate layer (`lab/gates.py`) | Kill switch, paper/live gate, edge gate, risk budget, inventory and freshness checks | It allows or refuses |
+| Broker adapter | Sends allowed orders to Alpaca (paper by default) | Yes, only after the gates |
+| Broker sync | Pulls positions, orders and fills; pairs entries with exits | No |
+| Ledger + export | Paired closed trades; weekly aggregates for the public dashboard | No |
+
+## Design rules
+
+- **One source of truth per question.** Broker state comes from the broker. Performance comes from
+  paired closed trades only. Unmatched orders are never counted as trades.
+- **Fail closed.** Missing data, stale snapshots or a mismatched book block new risk.
+- **No parameter drift mid-experiment.** A strategy's rules are fixed for its whole 30-trade cohort. New
+  filters run in shadow mode first (see [AI risk check](AI_RISK_CHECK.md)).
+- **Scheduled, not 24/7 improvisation.** Entries run on fixed schedules; exits are managed by one owner
+  process.
+- **Secrets never in code.** Credentials come from the environment at run time.
